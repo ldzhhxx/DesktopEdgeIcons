@@ -2,23 +2,28 @@
 
 [简体中文](./README.md) · **English**
 
-Move the pointer to the left edge of the Windows desktop to reveal your icons. Move past the last column and the icons hide again after about **0.85 seconds**.
+**Left edge for desktop icons, bottom edge for the taskbar.** Desktop icons hide about **0.85 seconds** after you leave the icon area. Windows controls the timing of the taskbar.
 
 **[Download for Windows x64](https://github.com/ldzhhxx/DesktopEdgeIcons/releases/latest/download/DesktopEdgeIcons.exe)** · [Release notes and SHA-256 checksum](https://github.com/ldzhhxx/DesktopEdgeIcons/releases/latest)
 
 ## Quick start
 
-1. Save `DesktopEdgeIcons.exe` in a folder where you plan to keep it and double-click it. Auto-hide starts immediately.
+1. Save `DesktopEdgeIcons.exe` in a folder where you plan to keep it and double-click it. Desktop icon auto-hide starts immediately.
 2. Press `Win + D` to show the desktop, then move the pointer to the left edge. Open, drag, or rename files as usual.
 3. Move into the empty space to the right of the last icon column. The icons will disappear after a short delay.
+4. To hide the taskbar too, right-click the monitor icon in the system tray and check **自动隐藏任务栏（Windows 设置）**. Move the pointer to the bottom of the screen to reveal the taskbar.
 
 The tray menu is in Chinese.
 
 | Action | Result |
 | --- | --- |
-| Click the monitor icon in the system tray | Toggle between always visible and auto-hide |
-| Run the executable again | Toggle the display mode of the running instance |
-| Right-click the tray icon and select **退出并恢复图标** | Restore the icons and exit |
+| Click the tray icon or run the executable again | Pause or resume desktop icon auto-hide |
+| Right-click the tray icon and select **自动隐藏任务栏（Windows 设置）** | Toggle Windows taskbar auto-hide |
+| Right-click the tray icon and select **退出并恢复图标** | Restore the desktop icons and exit |
+
+The taskbar switch changes the Windows setting directly. The app honors your current setting at startup and refreshes the checkmark each time you open the menu. Windows keeps your last choice after the app exits.
+
+Upgrading from v1.0.0? Exit the old version from the tray menu, replace the executable, and run the new version.
 
 ## Start at sign-in
 
@@ -37,6 +42,8 @@ DesktopEdgeIcons controls the visibility of the desktop icon list in Windows Exp
 **Icons don't appear at the left edge?** Check that the utility is running in the system tray. Right-click the Windows desktop and make sure **View → Show desktop icons** is selected.
 
 **Icons stay visible after you move away?** If the tray menu shows **启用左侧显示**, select it to resume auto-hide. If it shows **始终显示桌面图标**, auto-hide is already active. A stray icon on the far right can extend the visible area across the desktop. Move it closer to the left to narrow the area.
+
+**Want the taskbar to stay visible?** Uncheck **自动隐藏任务栏（Windows 设置）** in the tray menu. On Windows 11, you can also turn off automatic hiding under **Settings → Personalization → Taskbar → Taskbar behaviors**.
 
 **How do I uninstall it?** Exit from the tray menu, remove the startup shortcut if you created one, and delete the executable.
 

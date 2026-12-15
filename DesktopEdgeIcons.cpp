@@ -188,13 +188,47 @@ void showTray() {
     if (!trayReady) desktop.restore();
 }
 
+enum MenuCommand : UINT { toggleIcons = 1, exitApp, toggleTaskbar };
+
+APPBARDATA taskbarData() {
+    APPBARDATA data = {};
+    data.cbSize = sizeof(data);
+    data.hWnd = FindWindowW(L"Shell_TrayWnd", nullptr);
+    return data;
+}
+
+bool setTaskbarAutoHide(bool enabled) {
+    APPBARDATA data = taskbarData();
+    if (!data.hWnd) return false;
+
+    // Windows owns this setting. Preserve the other appbar flags.
+    const auto state = SHAppBarMessage(ABM_GETSTATE, &data);
+    data.lParam = enabled ? state | ABS_AUTOHIDE : state & ~ABS_AUTOHIDE;
+    SHAppBarMessage(ABM_SETSTATE, &data);
+    // ABM_SETSTATE always returns TRUE, so verify the resulting state.
+    return ((SHAppBarMessage(ABM_GETSTATE, &data) & ABS_AUTOHIDE) != 0) == enabled;
+}
+
+HMENU createTrayMenu() {
+    HMENU menu = CreatePopupMenu();
+    if (!menu) return nullptr;
+    AppendMenuW(menu, MF_STRING, toggleIcons, desktop.paused ? L"启用左侧显示" : L"始终显示桌面图标");
+    APPBARDATA data = taskbarData();
+    UINT flags = MF_STRING;
+    if (!data.hWnd) flags |= MF_GRAYED;
+    else if (SHAppBarMessage(ABM_GETSTATE, &data) & ABS_AUTOHIDE) flags |= MF_CHECKED;
+    AppendMenuW(menu, flags, toggleTaskbar, L"自动隐藏任务栏（Windows 设置）");
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, exitApp, L"退出并恢复图标");
+    return menu;
+}
+
 void popup(HWND window) {
     POINT cursor;
-    GetCursorPos(&cursor);
-    HMENU menu = CreatePopupMenu();
-    AppendMenuW(menu, MF_STRING, 1, desktop.paused ? L"启用左侧显示" : L"始终显示桌面图标");
-    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, 2, L"退出并恢复图标");
+    if (!GetCursorPos(&cursor)) return;
+    HMENU menu = createTrayMenu();
+    if (!menu) return;
+    const bool wasChecked = (GetMenuState(menu, toggleTaskbar, MF_BYCOMMAND) & MF_CHECKED) != 0;
     menuOpen = true;
     SetForegroundWindow(window);
     int command = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY,
@@ -202,8 +236,21 @@ void popup(HWND window) {
     PostMessageW(window, WM_NULL, 0, 0);
     DestroyMenu(menu);
     menuOpen = false;
-    if (command == 1) SendMessageW(window, toggleMessage, 0, 0);
-    if (command == 2) PostMessageW(window, WM_CLOSE, 0, 0);
+    switch (command) {
+        case toggleIcons:
+            SendMessageW(window, toggleMessage, 0, 0);
+            break;
+        case toggleTaskbar:
+            if (!setTaskbarAutoHide(!wasChecked)) {
+                MessageBoxW(window, L"无法更改任务栏状态，请在 Windows 的任务栏设置中检查自动隐藏选项。",
+                            L"DesktopEdgeIcons", MB_OK | MB_ICONWARNING);
+            }
+            desktop.measuring = true;
+            break;
+        case exitApp:
+            PostMessageW(window, WM_CLOSE, 0, 0);
+            break;
+    }
 }
 
 LRESULT CALLBACK handleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
