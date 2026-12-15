@@ -1,46 +1,53 @@
 # DesktopEdgeIcons
 
-鼠标贴近桌面左边缘，Windows 原生图标就会出现。移出图标区域约 **0.85 秒**后，图标自动收起，桌面又只剩壁纸。
+**简体中文** · [English](./README.en.md)
 
-**[下载 Windows x64 版](https://github.com/ldzhhxx/DesktopEdgeIcons/releases/latest/download/DesktopEdgeIcons.exe)** · [版本与校验文件](https://github.com/ldzhhxx/DesktopEdgeIcons/releases/latest) · [English](#english)
+鼠标贴近桌面左边缘，Windows 原生图标就会出现。移出图标区域约 **0.85 秒**后，图标自动收起。
 
-## 使用
+**[下载 Windows x64 便携版](https://github.com/ldzhhxx/DesktopEdgeIcons/releases/latest/download/DesktopEdgeIcons.exe)** · [版本说明与 SHA-256 校验文件](https://github.com/ldzhhxx/DesktopEdgeIcons/releases/latest)
 
-1. 把 `DesktopEdgeIcons.exe` 放在想长期保留的目录，双击运行。自动隐藏默认开启。
-2. 按 `Win + D` 回到桌面，把鼠标移到最左边。指针停在各列图标之间时，图标会保持可见。
-3. 单击系统托盘里的小电脑图标，切换常显和自动隐藏。右键选择「退出并恢复图标」即可退出。
+## 快速上手
 
-想要登录时自动启动，按 `Win + R`，输入 `shell:startup`，把程序的**快捷方式**放进打开的文件夹。要取消自启，移除这个快捷方式即可。
+1. 将 `DesktopEdgeIcons.exe` 保存到固定目录，双击运行。自动隐藏默认开启。
+2. 按 `Win + D` 回到桌面，把鼠标移到屏幕最左边。移到图标上即可正常打开、拖动或重命名文件。
+3. 将鼠标移到最后一列图标右侧的空白处。稍等片刻，图标就会收起。
 
-## 工作方式
+| 操作 | 效果 |
+| --- | --- |
+| 单击系统托盘里的小电脑图标 | 在常显和自动隐藏之间切换 |
+| 再次运行程序 | 切换现有实例的显示模式 |
+| 右键托盘图标，选择「退出并恢复图标」 | 恢复图标显示并退出程序 |
 
-程序只控制资源管理器桌面图标列表的可见性。文件位置、图标排列和壁纸都由 Windows 或壁纸软件管理。在 Windows 11 x64 上与 Wallpaper Engine 同时运行过。
+## 登录时启动
 
-- 触发区是桌面工作区左侧约 12 个逻辑像素。其他应用遮住左边缘时，先切回桌面。
-- 保持显示的范围从左边缘延伸到最右一列图标外约 40 个逻辑像素。把图标靠左排列，可以让鼠标更快离开这片区域。
-- 每 100 毫秒检查一次指针位置。拖动、重命名或操作菜单时会推迟隐藏。
-- 如果贴边没有反应，先在 Windows 桌面右键菜单的「查看」里确认「显示桌面图标」已勾选。
+按 `Win + R`，输入 `shell:startup`，回车。将程序的**快捷方式**放进打开的文件夹，下次登录 Windows 时就会自动运行。移除快捷方式即可取消自启。
 
-## English
+## 工作方式与兼容性
 
-Move the pointer to the left edge of the Windows desktop to reveal the original icons. Move beyond the last icon column and they hide again after about **850 ms**.
+程序通过 Windows 资源管理器控制桌面图标列表的可见性。文件位置和图标排列保持原样，壁纸仍由 Windows 或壁纸软件管理。已在 Windows 11 x64 上与 Wallpaper Engine 同时运行过。
 
-[Download the portable x64 executable](https://github.com/ldzhhxx/DesktopEdgeIcons/releases/latest/download/DesktopEdgeIcons.exe) and run it. Press `Win + D` to reveal the desktop first if an app covers its left edge. Keep **View → Show desktop icons** enabled in Windows.
+- **触发范围**为桌面工作区最左侧约 12 个逻辑像素。其他应用覆盖屏幕左边缘时，先切回桌面。
+- **保持显示的范围**从左侧延伸至最右一列图标外约 40 个逻辑像素。鼠标经过两列图标之间的空隙时，图标仍会显示。
+- **收起延迟**为 850 毫秒。程序每 100 毫秒检查一次鼠标位置，拖动、重命名或操作菜单时会推迟收起。
 
-Click the monitor icon in the notification area to pause or resume. The tray menu is in Chinese. Choose the last item to exit and restore the icons. To run at sign-in, put a shortcut to the executable in `shell:startup`.
+## 常见问题
 
-Tested on Windows 11 x64 alongside Wallpaper Engine. The utility shows and hides Explorer’s icon list and leaves file locations, icon positions, and wallpaper management to Windows.
+**靠左时没有出现图标？** 检查程序是否在系统托盘中运行，并确认 Windows 桌面右键菜单的「查看 → 显示桌面图标」已勾选。
 
-## 编译 / Build
+**鼠标移开了，图标还在？** 如果托盘菜单显示「启用左侧显示」，点击该项恢复自动隐藏。如果显示「始终显示桌面图标」，说明自动隐藏已开启。若桌面右侧散落着图标，可将它们移到靠左的位置，缩小保持显示的范围。
 
-Windows x64 · MinGW-w64 · C++17 · PowerShell
+**如何卸载？** 从托盘菜单退出程序，删除之前添加的启动快捷方式，再删除可执行文件。
+
+## 从源码编译
+
+在 Windows x64 上安装支持 C++17 的 MinGW-w64，将 `g++.exe` 加入 PATH。在项目根目录打开 PowerShell，运行以下命令。
 
 ```powershell
 g++.exe -std=c++17 -finput-charset=UTF-8 -O2 -Wall -Wextra -municode -mwindows -static -s "-Wl,--no-insert-timestamp" DesktopEdgeIcons.cpp -o DesktopEdgeIcons.exe -loleacc -lole32 -luuid -lshell32 -luser32 -ladvapi32
 ```
 
-源码中的 `edgeWidth`、`extraMargin` 和 `hideDelay` 分别控制触发宽度、右侧余量和收起延迟。修改后重新编译即可。
+要调整触发宽度、右侧余量或收起延迟，修改 [DesktopEdgeIcons.cpp](./DesktopEdgeIcons.cpp) 中的 `edgeWidth`、`extraMargin` 或 `hideDelay`，然后重新编译。
 
-## License
+## 许可证
 
-[MIT](LICENSE)
+[MIT](./LICENSE)
